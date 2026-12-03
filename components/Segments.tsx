@@ -67,19 +67,24 @@ export default function Segments() {
 
   return (
     <>
-      <div className="seg-tabs" role="tablist" aria-label="Filtrar brindes por segmento">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            role="tab"
-            aria-selected={active === f.id}
-            className={`seg-tab ${active === f.id ? "active" : ""}`}
-            onClick={() => setActive(f.id)}
-          >
-            {f.label}
-          </button>
-        ))}
+      <div className="seg-tabs-wrap">
+        <div className="seg-tabs" role="tablist" aria-label="Filtrar brindes por segmento">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={active === f.id}
+              className={`seg-tab ${active === f.id ? "active" : ""}`}
+              onClick={(e) => {
+                setActive(f.id);
+                e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+              }}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={`seg-grid ${featured ? "single" : ""}`}>

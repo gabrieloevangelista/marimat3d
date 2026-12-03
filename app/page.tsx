@@ -29,11 +29,6 @@ export default function Page() {
                 <a className="btn btn-primary" href="#segmentos">Ver por segmento</a>
                 <a className="btn btn-text" href="#produtos">Escolher modelos</a>
               </Reveal>
-              <Reveal as="ul" className="inline-facts" delay={320}>
-                <li>Seu logo e suas cores</li>
-                <li>Embalagem individual</li>
-                <li>Impressão 3D própria</li>
-              </Reveal>
             </div>
             <Reveal className="hero-img-wrap" delay={120}>
               <GhostImage

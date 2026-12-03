@@ -13,8 +13,8 @@
   --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-padding-top:80px}
-body{font-family:var(--font),"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html{scroll-padding-top:80px;overflow-x:clip}
+body{font-family:var(--font),"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
 button{font:inherit;cursor:pointer;color:inherit}
@@ -291,13 +291,15 @@ html.lenis,html.lenis body{height:auto}
 
 /* segmentos */
 .segments{background:var(--soft)}
-.seg-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
-.seg-tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;transition:background .15s,color .15s,border-color .15s}
+.seg-tabs-wrap{position:relative;margin-bottom:32px}
+.seg-tabs{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding:4px 0}
+.seg-tabs::-webkit-scrollbar{display:none}
+.seg-tab{flex:none;white-space:nowrap;scroll-snap-align:start;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;transition:background .15s,color .15s,border-color .15s}
 .seg-tab:hover{color:var(--navy);border-color:#d4dcf0}
 .seg-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 .seg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .seg-grid.single{grid-template-columns:1fr}
-.seg-card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .25s var(--ease)}
+.seg-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .25s var(--ease)}
 .seg-card:hover{border-color:#d6def2}
 .seg-img{aspect-ratio:4/3}
 .seg-img img{object-fit:cover;transition:transform .5s var(--ease),opacity .6s var(--ease)}
@@ -328,18 +330,25 @@ html.lenis,html.lenis body{height:auto}
   .seg-featured .seg-body{padding:24px}
 }
 @media (max-width:640px){
-  .seg-grid{grid-template-columns:1fr}
-  .seg-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .seg-tabs::-webkit-scrollbar{display:none}
-  .seg-tab{white-space:nowrap;flex:none}
+  .seg-grid{grid-template-columns:1fr;gap:18px}
+  .seg-tabs-wrap{margin:0 0 20px}
+  .seg-tabs-wrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(to left,var(--soft) 20%,transparent)}
+  .seg-tabs{padding:4px 36px 4px 0;gap:8px}
+  .seg-tab{padding:8px 14px;font-size:13.5px}
+  .seg-img{aspect-ratio:1/1}
+  .seg-body{padding:18px 18px 20px}
+  .seg-card h3{font-size:18px}
+  .seg-actions{align-items:center}
   .seg-actions .btn{width:100%}
+  .seg-hint{text-align:center;width:100%}
+  .seg-custom{padding:18px}
   .seg-custom .btn{width:100%}
 }
 
 /* depoimentos */
 .reviews{border-top:1px solid var(--line)}
 .reviews-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;align-items:stretch}
-.review-card{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.review-card{min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:16px}
 .review-shot{flex:1;display:grid;place-items:center;background:#efeae2;border-radius:14px;overflow:hidden;border:1px solid rgba(13,21,48,.06)}
 .review-shot img{width:100%;height:auto;display:block}
 .review-card figcaption{display:grid;gap:2px;padding:0 4px}
