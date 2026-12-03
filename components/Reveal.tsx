@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
 
 type Props = {
   as?: ElementType;
@@ -14,19 +14,20 @@ type Props = {
 /* Entrada ao rolar: adiciona .in quando o elemento aparece na tela. */
 export default function Reveal({ as: Tag = "div", delay = 0, className = "", children, style, ...rest }: Props) {
   const ref = useRef<HTMLElement>(null);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (typeof IntersectionObserver === "undefined") {
-      el.classList.add("in");
+      setShown(true);
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((en) => {
           if (en.isIntersecting) {
-            en.target.classList.add("in");
+            setShown(true);
             io.unobserve(en.target);
           }
         });
@@ -40,7 +41,7 @@ export default function Reveal({ as: Tag = "div", delay = 0, className = "", chi
   return (
     <Tag
       ref={ref}
-      className={`rv ${className}`.trim()}
+      className={`rv ${shown ? "in" : ""} ${className}`.trim()}
       style={{ ...style, ["--d" as string]: `${delay}ms` }}
       {...rest}
     >
