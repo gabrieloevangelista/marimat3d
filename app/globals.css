@@ -549,6 +549,7 @@ html.lenis,html.lenis body{height:auto}
 
 /* barra de app no celular */
 .tabbar{display:none}
+.fab{display:none}
 
 @media (max-width:1280px){
   .cat-links{display:none}
@@ -583,11 +584,16 @@ html.lenis,html.lenis body{height:auto}
   .foot-grid{grid-template-columns:1fr 1fr}
   .foot-brand{grid-column:1/-1}
   .foot{padding-bottom:110px}
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:26;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:26;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:none;padding:4px 0}
   .tabbar .on{color:var(--navy)}
   .tabbar .badge{box-shadow:0 0 0 2px #fff;top:-6px;right:-10px}
   body.open .tabbar{display:none}
+  .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:27;width:56px;height:56px;border:0;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 8px 22px rgba(15,43,134,.32);transition:transform .2s var(--ease),background .15s}
+  .fab:active{transform:scale(.94)}
+  .fab .badge{top:4px;right:2px;box-shadow:0 0 0 2px var(--blue)}
+  body.open .fab{display:none}
+  .pdp-page ~ .fab,body:has(.pdp-sticky) .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   .shop-tools{flex-direction:column;align-items:stretch}
   .shop-tools select{align-self:flex-start}
 }

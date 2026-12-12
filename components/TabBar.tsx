@@ -19,6 +19,15 @@ export default function TabBar() {
   };
 
   return (
+    <>
+    <button className={`fab ${count ? "has" : ""}`} type="button" onClick={open} aria-label={`Meu pedido, ${count} ${count === 1 ? "modelo" : "modelos"}`}>
+      <CartIcon size={24} />
+      {count > 0 && (
+        <span key={count} className="badge">
+          {count}
+        </span>
+      )}
+    </button>
     <nav className="tabbar" aria-label="Navegação">
       <Link href="/" className={pathname === "/" ? "on" : ""}>
         <HomeIcon />
@@ -32,21 +41,11 @@ export default function TabBar() {
         <SearchIcon size={22} />
         <span>Buscar</span>
       </button>
-      <button type="button" onClick={open}>
-        <span className="cart-ico">
-          <CartIcon size={22} />
-          {count > 0 && (
-            <span key={count} className="badge">
-              {count}
-            </span>
-          )}
-        </span>
-        <span>Pedido</span>
-      </button>
       <a href={waLink("Olá, Marimat! Vim pelo site e quero tirar uma dúvida sobre brindes.")} target="_blank" rel="noopener">
         <WhatsIcon />
         <span>WhatsApp</span>
       </a>
     </nav>
+    </>
   );
 }
