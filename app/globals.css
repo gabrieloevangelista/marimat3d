@@ -550,6 +550,9 @@ html.lenis,html.lenis body{height:auto}
 /* barra de app no celular */
 .tabbar{display:none}
 
+@media (max-width:1280px){
+  .cat-links{display:none}
+}
 @media (max-width:1100px){
   .shelf-row{grid-auto-columns:calc((100% - 3*16px)/4)}
   .wa-top{display:none}
@@ -594,6 +597,8 @@ html.lenis,html.lenis body{height:auto}
   .slide-txt h1,.slide-txt h2{font-size:26px}
   .slide-txt .cta .btn-primary{width:100%}
   .slide-txt .cta{margin-top:20px}
+  .slide-txt .cta .btn-text{display:none}
+  .slide-img{aspect-ratio:16/9}
   .perks{gap:8px;margin-top:20px}
   .perks li{padding:12px;gap:10px;align-items:flex-start}
   .perks svg{width:20px;height:20px}
