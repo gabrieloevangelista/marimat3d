@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import Providers from "@/components/Providers";
 
 const font = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -10,6 +11,7 @@ const font = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://marimat3d.vercel.app"),
   title: "Marimat Personalizados 3D | Brindes corporativos de fim de ano",
   description:
     "Chaveiros, suportes de celular e miniaturas impressos em 3D com a marca da sua empresa. Brindes de fim de ano para clientes e equipe, feitos em Embu das Artes.",
@@ -32,7 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

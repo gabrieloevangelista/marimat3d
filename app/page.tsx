@@ -1,44 +1,31 @@
 import Image from "next/image";
-import { CartProvider } from "@/components/Cart";
-import Countdown from "@/components/Countdown";
+import BannerSlider from "@/components/BannerSlider";
 import GhostImage from "@/components/GhostImage";
-import Header from "@/components/Header";
 import OpenCartButton from "@/components/OpenCartButton";
+import Perks from "@/components/Perks";
 import Products from "@/components/Products";
 import Reveal from "@/components/Reveal";
 import Segments from "@/components/Segments";
-import SmoothScroll from "@/components/SmoothScroll";
-import { InstagramIcon } from "@/components/Icons";
+import Shelf from "@/components/Shelf";
+import { byId } from "@/lib/products";
+
+const BEST = ["chaveiro-logo", "porta-escova", "suporte-celular", "pente-espelho", "porta-comprimidos", "mini-caneca", "porta-canetas-3d", "kit-churrasco"]
+  .map((id) => byId(id)!)
+  .filter(Boolean);
 
 export default function Page() {
   return (
-    <CartProvider>
-      <SmoothScroll />
-      <Header />
-
+    <>
       <main id="inicio">
-        <section className="hero">
+        <BannerSlider />
+
+        <div className="wrap">
+          <Perks />
+        </div>
+
+        <section className="best">
           <div className="wrap">
-            <div className="hero-text">
-              <Reveal><Countdown /></Reveal>
-              <Reveal as="h1" delay={80}>Um brinde com o seu logo que o cliente usa o ano inteiro</Reveal>
-              <Reveal as="p" className="lead" delay={160}>
-                Porta-escovas, chaveiros, suportes de celular e miniaturas 3D com o logo e as cores da sua empresa, cada um embalado individualmente. Feitos em Embu das Artes.
-              </Reveal>
-              <Reveal className="cta" delay={240}>
-                <a className="btn btn-primary" href="#segmentos">Ver por segmento</a>
-                <a className="btn btn-text" href="#produtos">Escolher modelos</a>
-              </Reveal>
-            </div>
-            <Reveal className="hero-img-wrap" delay={120}>
-              <GhostImage
-                className="hero-img"
-                src="/img/marimat-11-porta-escova-odonto.jpg"
-                alt="Porta-escovas de dentes personalizados em impressão 3D com a logo da clínica odontológica"
-                sizes="(max-width: 1000px) 100vw, 480px"
-                priority
-              />
-            </Reveal>
+            <Shelf title="Mais pedidos para o fim de ano" items={BEST} />
           </div>
         </section>
 
@@ -195,15 +182,6 @@ export default function Page() {
         </section>
       </main>
 
-      <footer>
-        <div className="wrap">
-          <Image src="/img/logo.png" alt="Marimat Personalizados 3D" width={96} height={70} />
-          <p>Impressão 3D em Embu das Artes e região, SP</p>
-          <a className="ig" href="https://www.instagram.com/marimat3d/" target="_blank" rel="noopener" aria-label="Instagram da Marimat">
-            <InstagramIcon />
-          </a>
-        </div>
-      </footer>
-    </CartProvider>
+    </>
   );
 }

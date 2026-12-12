@@ -7,7 +7,7 @@ import { ALL_PRODUCTS, brl, clampQty, lineTotal, unitPrice } from "@/lib/product
 import { getLenis } from "@/lib/lenis";
 import QtyStepper from "./QtyStepper";
 import PixPanel from "./PixPanel";
-import { CartIcon, CheckIcon } from "./Icons";
+import { CheckIcon } from "./Icons";
 
 type CartCtx = {
   items: Record<string, number>;
@@ -15,6 +15,7 @@ type CartCtx = {
   total: number;
   has: (id: string) => boolean;
   toggle: (id: string, qty: number) => void;
+  upsert: (id: string, qty: number) => void;
   setQty: (id: string, qty: number) => void;
   remove: (id: string) => void;
   addAndOpen: (id: string, qty: number, note?: string) => void;
@@ -34,6 +35,8 @@ const byId = (id: string) => ALL_PRODUCTS.find((p) => p.id === id)!;
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Record<string, number>>({});
   const [isOpen, setOpen] = useState(false);
+  const [step, setStep] = useState(1);
+  const loaded = useRef(false);
   const [toast, setToast] = useState("");
   const [toastOn, setToastOn] = useState(false);
   const tt = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -67,6 +70,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (saved.cep && saved.cep.replace(/\D/g, "").length === 8) setCepState("ok");
     } catch {}
   }, []);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("marimat:pedido") || "{}");
+      if (saved && typeof saved === "object") {
+        const ok: Record<string, number> = {};
+        for (const k of Object.keys(saved)) if (ALL_PRODUCTS.some((p) => p.id === k)) ok[k] = clampQty(saved[k]);
+        setItems(ok);
+      }
+    } catch {}
+    loaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try {
+      localStorage.setItem("marimat:pedido", JSON.stringify(items));
+    } catch {}
+  }, [items]);
   useEffect(() => {
     try {
       localStorage.setItem("marimat:contato", JSON.stringify({ empresa, nome, cep, rua, numero, compl, bairro, cidade, uf }));
@@ -117,6 +137,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
+  const upsert = useCallback((id: string, qty: number) => {
+    setItems((cur) => ({ ...cur, [id]: clampQty(qty) }));
+  }, []);
   const setQty = useCallback((id: string, qty: number) => {
     setItems((cur) => (id in cur ? { ...cur, [id]: clampQty(qty) } : cur));
   }, []);
@@ -130,10 +153,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const open = useCallback(() => {
     lastFocus.current = document.activeElement as HTMLElement;
+    setStep(1);
     setOpen(true);
   }, []);
   const addAndOpen = useCallback((id: string, qty: number, note?: string) => {
     setItems((cur) => (id in cur ? cur : { ...cur, [id]: clampQty(qty) }));
+    setStep(1);
     if (note) {
       setObs((cur) => (cur.trim() ? cur : note));
     }
@@ -144,6 +169,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setOpen(false);
     lastFocus.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (!count) setStep(1);
+  }, [count]);
 
   useEffect(() => {
     document.body.classList.toggle("open", isOpen);
@@ -201,27 +230,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const value = useMemo<CartCtx>(
-    () => ({ items, count, total, has: (id) => id in items, toggle, setQty, remove, addAndOpen, open, notify }),
-    [items, count, total, toggle, setQty, remove, addAndOpen, open, notify]
+    () => ({ items, count, total, has: (id) => id in items, toggle, upsert, setQty, remove, addAndOpen, open, notify }),
+    [items, count, total, toggle, upsert, setQty, remove, addAndOpen, open, notify]
   );
 
   return (
     <Ctx.Provider value={value}>
       {children}
-
-      <div className="bar" hidden={!count}>
-        <span className="cart-ico bar-ico">
-          <CartIcon size={22} />
-          <span key={count} className="badge">{count}</span>
-        </span>
-        <div>
-          <b>{count + (count === 1 ? " modelo" : " modelos")}</b>
-          <span>Estimativa {brl.format(total)}</span>
-        </div>
-        <button className="btn btn-primary btn-sm" type="button" onClick={open}>
-          Ver pedido
-        </button>
-      </div>
 
       <div className="shade" onClick={close} />
       <aside className="drawer" role="dialog" aria-modal="true" aria-label="Meu pedido" aria-hidden={!isOpen} data-lenis-prevent>
@@ -231,35 +246,53 @@ export function CartProvider({ children }: { children: ReactNode }) {
             &times;
           </button>
         </header>
-        <div className="dbody">
-          {!count ? (
-            <div className="empty">
-              Nenhum modelo no pedido ainda.
-              <br />
-              Escolha os brindes na loja e volte aqui.
-            </div>
-          ) : (
-            ids.map((id) => {
-              const p = byId(id);
-              const q = items[id];
+        {count > 0 && (
+          <ol className="csteps" aria-label="Etapas do pedido">
+            {["Modelos", "Empresa e entrega", "Revisão"].map((t, i) => {
+              const n = i + 1;
+              const can = n === 1 || (n === 2 && count > 0) || (n === 3 && addressOk);
               return (
-                <div className="line" key={id}>
-                  <Image src={p.img} alt="" width={56} height={56} sizes="56px" />
-                  <div>
-                    <b>{p.name}</b>
-                    <small>
-                      {brl.format(unitPrice(p, q))} por peça &middot; {brl.format(lineTotal(p, q))}
-                    </small>
-                    <button className="rm" type="button" onClick={() => remove(id)}>
-                      Remover
-                    </button>
-                  </div>
-                  <QtyStepper value={q} label="Quantidade" onChange={(v) => setQty(id, v)} />
-                </div>
+                <li key={t} className={n === step ? "on" : n < step ? "ok" : ""}>
+                  <button type="button" disabled={!can} onClick={() => setStep(n)} aria-current={n === step ? "step" : undefined}>
+                    <i>{n < step ? "✓" : n}</i>
+                    {t}
+                  </button>
+                </li>
               );
-            })
-          )}
-          <form className="form" onSubmit={(e) => e.preventDefault()} autoComplete="on">
+            })}
+          </ol>
+        )}
+        <div className="dbody">
+          {step === 1 &&
+            (!count ? (
+              <div className="empty">
+                Nenhum modelo no pedido ainda.
+                <br />
+                Escolha os brindes na loja e volte aqui.
+              </div>
+            ) : (
+              ids.map((id) => {
+                const p = byId(id);
+                const q = items[id];
+                return (
+                  <div className="line" key={id}>
+                    <Image src={p.img} alt="" width={56} height={56} sizes="56px" />
+                    <div>
+                      <b>{p.name}</b>
+                      <small>
+                        {brl.format(unitPrice(p, q))} por peça &middot; {brl.format(lineTotal(p, q))}
+                      </small>
+                      <button className="rm" type="button" onClick={() => remove(id)}>
+                        Remover
+                      </button>
+                    </div>
+                    <QtyStepper value={q} label="Quantidade" onChange={(v) => setQty(id, v)} />
+                  </div>
+                );
+              })
+            ))}
+          {step === 2 && (
+          <form className="form" onSubmit={(e) => { e.preventDefault(); if (addressOk) setStep(3); }} autoComplete="on">
             <label htmlFor="f-empresa">
               Empresa
               <input id="f-empresa" name="organization" className="f" type="text" value={empresa} onChange={(e) => setEmpresa(e.target.value)} autoComplete="organization" enterKeyHint="next" placeholder="Nome da empresa" />
@@ -313,7 +346,39 @@ export function CartProvider({ children }: { children: ReactNode }) {
               <textarea id="f-obs" name="observacoes" className="f" value={obs} onChange={(e) => setObs(e.target.value)} autoComplete="off" placeholder="Cores, prazo desejado, nome nas peças..." />
             </label>
           </form>
-          {count > 0 && <PixPanel total={total} onCopied={notify} />}
+          )}
+          {step === 3 && (
+            <div className="review">
+              <div className="rv-block">
+                <div className="rv-h">
+                  <b>Modelos</b>
+                  <button type="button" onClick={() => setStep(1)}>Alterar</button>
+                </div>
+                {ids.map((id) => (
+                  <div className="rv-row" key={id}>
+                    <span>{items[id]} un. {byId(id).name}</span>
+                    <span>{brl.format(lineTotal(byId(id), items[id]))}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="rv-block">
+                <div className="rv-h">
+                  <b>Empresa e entrega</b>
+                  <button type="button" onClick={() => setStep(2)}>Alterar</button>
+                </div>
+                <p>
+                  {[empresa.trim(), nome.trim()].filter(Boolean).join(" · ") || "Empresa não informada"}
+                  <br />
+                  {rua.trim()}, {numero.trim()}
+                  {compl.trim() ? " - " + compl.trim() : ""}
+                  <br />
+                  {[bairro.trim(), cidade.trim() + (uf ? "/" + uf : "")].filter(Boolean).join(" - ")} · CEP {cep}
+                </p>
+                {obs.trim() && <p className="rv-obs">{obs.trim()}</p>}
+              </div>
+              <PixPanel total={total} onCopied={notify} />
+            </div>
+          )}
         </div>
         <div className="dfoot">
           {count > 0 && (
@@ -322,15 +387,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
               <b>{brl.format(total)}</b>
             </div>
           )}
-          <button className="btn btn-primary" type="button" disabled={!count || !addressOk} onClick={send}>
-            Enviar pedido
-          </button>
-          {count > 0 && !addressOk && <p className="hint warn">Informe o CEP e o número da entrega para enviar.</p>}
-          <p className="hint">
-            {CONFIG.whatsapp
-              ? "O pedido abre no WhatsApp da Marimat, pronto para enviar."
-              : "O pedido é copiado e a conversa da Marimat abre no Instagram. Cole o texto e envie."}
-          </p>
+          {step === 1 && (
+            <button className="btn btn-primary" type="button" disabled={!count} onClick={() => setStep(2)}>
+              Continuar
+            </button>
+          )}
+          {step === 2 && (
+            <>
+              <button className="btn btn-primary" type="button" disabled={!addressOk} onClick={() => setStep(3)}>
+                Revisar pedido
+              </button>
+              {!addressOk && <p className="hint warn">Informe o CEP e o número da entrega para continuar.</p>}
+            </>
+          )}
+          {step === 3 && (
+            <>
+              <button className="btn btn-primary btn-wa" type="button" disabled={!count || !addressOk} onClick={send}>
+                Enviar pedido no WhatsApp
+              </button>
+              <p className="hint">
+                {CONFIG.whatsapp
+                  ? "O pedido abre no WhatsApp da Marimat, pronto para enviar. O orçamento final vem com a arte para aprovar."
+                  : "O pedido é copiado e a conversa da Marimat abre no Instagram. Cole o texto e envie."}
+              </p>
+            </>
+          )}
         </div>
       </aside>
       <div className={`toast ${toastOn ? "show" : ""}`} role="status">

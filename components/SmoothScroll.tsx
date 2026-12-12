@@ -1,11 +1,23 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
-import { setLenis } from "@/lib/lenis";
+import { getLenis as getLenisSafe, setLenis } from "@/lib/lenis";
 
 export default function SmoothScroll() {
+  const pathname = usePathname();
+
+  /* Troca de página: volta ao topo, ou à seção do link (/#segmentos). */
+  useEffect(() => {
+    const l = getLenisSafe();
+    const hash = window.location.hash;
+    const el = hash.length > 1 ? document.querySelector(hash) : null;
+    if (el) setTimeout(() => (l ? l.scrollTo(el as HTMLElement, { offset: -128, immediate: true }) : el.scrollIntoView()), 60);
+    else l?.scrollTo(0, { immediate: true });
+  }, [pathname]);
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -26,7 +38,7 @@ export default function SmoothScroll() {
       const el = id.length > 1 ? document.querySelector(id) : null;
       if (!el) return;
       e.preventDefault();
-      lenis.scrollTo(el as HTMLElement, { offset: -72 });
+      lenis.scrollTo(el as HTMLElement, { offset: -128 });
     };
     document.addEventListener("click", onClick);
 

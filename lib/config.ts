@@ -14,3 +14,6 @@ export const CONFIG = {
     cidade: "Sao Paulo",
   },
 };
+
+export const waLink = (msg: string) =>
+  "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);

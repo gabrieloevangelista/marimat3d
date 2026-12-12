@@ -116,3 +116,16 @@ export const SEGMENTS: Segment[] = [
     note: "Segmento: Cafeteria / Restaurante / Comércio. Interesse em miniaturas chaveiro ou brindes personalizados.",
   },
 ];
+
+/* Atalhos curtos, usados na barra de segmentos, nas abas e nos filtros da loja. */
+export const FILTERS = [
+  { id: "todos", label: "Todos os segmentos" },
+  { id: "dentistas", label: "Dentistas" },
+  { id: "advogados", label: "Advogados" },
+  { id: "celulares", label: "Lojas de celulares" },
+  { id: "estetica", label: "Salões e estética" },
+  { id: "saude", label: "Farmácias e clínicas" },
+  { id: "gastronomia", label: "Cafés e comércio" },
+];
+
+export const segLabel = (id: string) => FILTERS.find((f) => f.id === id)?.label ?? "";

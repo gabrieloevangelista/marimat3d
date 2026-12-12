@@ -1,23 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { SEGMENTS, type Segment } from "@/lib/segments";
+import { FILTERS, SEGMENTS, type Segment } from "@/lib/segments";
+import { useShop } from "./Shop";
 import { useCart } from "./Cart";
 import GhostImage from "./GhostImage";
 import Reveal from "./Reveal";
 
-const FILTERS = [
-  { id: "todos", label: "Todos os segmentos" },
-  { id: "dentistas", label: "Dentistas" },
-  { id: "advogados", label: "Advogados" },
-  { id: "celulares", label: "Lojas de celulares" },
-  { id: "estetica", label: "Salões e estética" },
-  { id: "saude", label: "Farmácias e clínicas" },
-  { id: "gastronomia", label: "Cafés e comércio" },
-];
 
 function SegmentCard({ s, index, featured }: { s: Segment; index: number; featured: boolean }) {
   const cart = useCart();
+  const { goTo } = useShop();
   const inCart = cart.has(s.productId);
 
   return (
@@ -53,6 +45,11 @@ function SegmentCard({ s, index, featured }: { s: Segment; index: number; featur
             {inCart ? "Ver no meu pedido" : `Pedir para ${s.badge.toLowerCase()}`}
           </button>
           <span className="seg-hint">Sugestão: {s.productLabel} ({s.suggestedQty} un.)</span>
+          {featured && (
+            <button className="btn btn-text btn-sm seg-more" type="button" onClick={() => goTo("#produtos")}>
+              Ver todos os modelos para {s.badge.toLowerCase()}
+            </button>
+          )}
         </div>
       </div>
     </Reveal>
@@ -60,7 +57,7 @@ function SegmentCard({ s, index, featured }: { s: Segment; index: number; featur
 }
 
 export default function Segments() {
-  const [active, setActive] = useState("todos");
+  const { seg: active, setSeg: setActive } = useShop();
   const cart = useCart();
   const visible = active === "todos" ? SEGMENTS : SEGMENTS.filter((s) => s.id === active);
   const featured = active !== "todos";
